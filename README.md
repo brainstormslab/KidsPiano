@@ -6,6 +6,13 @@ A full-screen piano for small children: eight big color keys, a character on eac
 
 Browser → CloudFront (HTTPS, Origin Access Control) → private S3 bucket `kidspiano-brainstormslab-com` (ca-central-1). DNS is in the Route 53 zone brainstormslab.com.
 
+| Deploy detail | Value |
+| --- | --- |
+| GitHub repo | `brainstormslab/KidsPiano` |
+| S3 bucket | `kidspiano-brainstormslab-com` (ca-central-1) |
+| CloudFront ID | `E2HWRZQODZ0LJN` (d1kbonzge94qrz.cloudfront.net) |
+| Build step | none |
+
 No server, no database, no build step. Sounds are made in the browser, so there are no audio files. The chosen sound and note names stay in the visitor's `localStorage`. Visits are counted with the shared Umami site.
 
 ## Files
