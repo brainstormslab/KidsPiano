@@ -1,0 +1,68 @@
+@font-face{font-family:"Baloo 2";font-weight:700 800;font-display:swap;src:url(baloo2-800.woff2) format("woff2")}
+:root{--ink:#1B1036}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);overscroll-behavior:none}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nojs{color:#fff;padding:24px;font-size:20px}
+.shell{container-type:inline-size;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;overflow:hidden;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background:var(--ink);font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+
+/* control bar */
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.group{display:flex;gap:6px}
+.pill{min-height:52px;min-width:52px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #A79BD0;border-radius:26px;
+  font:inherit;font-weight:700;font-size:18px;color:#fff;background:var(--ink);cursor:pointer;touch-action:manipulation}
+.pill svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#full{padding:0}
+.pill[aria-pressed=true],.pill.on{background:#fff;color:var(--ink)}
+.pill:focus-visible{outline:4px solid #FFD93B;outline-offset:3px}
+.song{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;color:#fff}
+.song-title{font-weight:800;font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:10px;border-radius:5px;background:#4A3D78;overflow:hidden}
+.fill{height:100%;width:0;border-radius:5px;background:#FFD93B}
+@container (max-width:720px){.txt{display:none}.pill{padding:0 11px}.words{padding:0 13px}}
+@container (max-width:420px){.pill{min-width:46px;padding:0 8px;font-size:16px}}
+@container (max-width:350px){.group{gap:3px}.bar{gap:3px}.pill{min-width:44px;padding:0 6px}.words{font-size:14px;padding:0 3px}}
+
+/* keys */
+.stage{container-type:size;flex:1 1 0;min-height:0}
+.keys{width:100%;height:100%;display:flex;gap:6px;touch-action:none}
+.key{position:relative;flex:1 1 0;min-width:0;min-height:0;margin:0;padding:12px 4px 20px;border:0;border-radius:24px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;background:var(--color);box-shadow:inset 0 -8px 0 var(--shade);color:var(--ink);
+  font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.key:focus-visible{outline:6px solid var(--ink);outline-offset:-16px}
+.key.on{box-shadow:inset 0 0 0 6px #fff}
+.before{flex:var(--before) 1 0}.after{flex:var(--after) 1 0}
+.face{position:relative;display:block;flex:none;width:min(10cqw,30cqh);transition:transform .12s ease-out}
+.key.on .face{transform:translateY(4px) scale(1.06)}
+.face>svg:first-child{display:block;width:100%;height:auto;overflow:visible}
+.open{display:none}
+.key.on .open{display:block}.key.on .smile{display:none}
+.name{flex:none;padding:0 .2em;font-weight:800;line-height:1.1;font-size:clamp(24px,min(5.4cqw,17cqh),104px)}
+.fly{position:absolute;left:50%;bottom:88%;width:min(5.5cqw,13cqh);opacity:0;pointer-events:none;--fx:0cqw;--fy:-26cqh}
+.fly.a{animation:flyA .8s ease-out both}.fly.b{animation:flyB .8s ease-out both}
+.star{position:absolute;overflow:visible;pointer-events:none;width:min(9cqw,24cqh);left:calc(50% - min(4.5cqw,12cqh))}
+.hi .star{top:5cqh}.lo .star{bottom:5cqh}
+.star.a{animation:popA .25s ease-out,beat 1s ease-in-out .25s infinite}
+.star.b{animation:popB .25s ease-out,beat 1s ease-in-out .25s infinite}
+
+/* upright phones: keys become wide bars */
+@container (orientation:portrait){
+.keys{flex-direction:column}
+.key{flex-direction:row;padding:3px 12px 10px}
+.before{order:3}.face{order:1}.name{order:2}
+.face{width:min(7.6cqh,24cqw)}
+.name{font-size:clamp(24px,min(6.4cqh,13cqw),96px)}
+.fly{width:min(6.2cqh,14cqw);bottom:8%;--fy:0cqh}
+.hi .fly{--fx:44cqw}.lo .fly{--fx:-34cqw}
+.key .star{width:9cqh;left:auto;top:calc(50% - 5cqh);bottom:auto}
+.hi .star{right:6cqw}.lo .star{left:6cqw}
+}
+@keyframes flyA{from{opacity:1;transform:translate(-50%,0) rotate(-12deg) scale(.6)}60%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--fx)),var(--fy)) rotate(14deg) scale(1.15)}}
+@keyframes flyB{from{opacity:1;transform:translate(-50%,0) rotate(12deg) scale(.6)}60%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--fx)),var(--fy)) rotate(-14deg) scale(1.15)}}
+@keyframes popA{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes popB{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes beat{50%{transform:scale(1.16) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.face{transition:none}.fly{display:none}.star.a,.star.b{animation:none}}

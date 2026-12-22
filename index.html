@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Scripts only from this site and Umami. No inline scripts or style attributes, so nothing needs a hash. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kids Piano: a big, colorful piano for little hands</title>
+<meta name="description" content="A free full-screen piano for kids with eight big color keys, singing characters and easy songs to follow. Piano gratis para niños con teclas grandes de colores.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kidspiano.brainstormslab.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kids Piano · BrainstormsLab">
+<meta property="og:url" content="https://kidspiano.brainstormslab.com/">
+<meta property="og:title" content="Kids Piano: a big, colorful piano for little hands">
+<meta property="og:description" content="Eight big color keys, singing characters and easy songs to follow. Free, no sign-up.">
+<meta property="og:image" content="https://kidspiano.brainstormslab.com/og/kidspiano.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eight colorful piano keys, each with a smiling character">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1B1036">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kids Piano">
+<link rel="preload" href="assets/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.json">
+<script defer src="assets/piano.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="b997e18e-fce8-4113-8076-4badec1c3317"></script>
+</head>
+<body>
+<main class="shell">
+<h1 class="sr" data-t="title">Kids Piano</h1>
+<div class="bar">
+<div class="group" id="sounds" role="group" aria-label="Sound" data-t-label="sound">
+<button type="button" class="pill" data-sound="piano"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM9 13V20M15 13V20M8 4V13H10V4M14 4V13H16V4"></path></svg><span class="txt" data-t="piano">Piano</span></button>
+<button type="button" class="pill" data-sound="bells"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17H19C17 15 17 13 17 10A5 5 0 0 0 7 10C7 13 7 15 5 17ZM10 20.5H14M12 5V3"></path></svg><span class="txt" data-t="bells">Bells</span></button>
+<button type="button" class="pill" data-sound="flute"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18L15.5 5.5L18.5 8.5L6 21ZM14.5 3.5L20.5 9.5M8.5 15.5H8.51M12 12H12.01"></path></svg><span class="txt" data-t="flute">Flute</span></button>
+</div>
+<div class="song" id="songInfo" hidden>
+<div class="song-title" id="songTitle"></div>
+<div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+</div>
+<div class="group">
+<button type="button" class="pill" id="next" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L14 12L5 19ZM19 5V19"></path></svg><span class="txt" data-t="next">Next song</span></button>
+<button type="button" class="pill" id="song"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="songIcon"></path></svg><span class="txt" id="songText">Song</span></button>
+<button type="button" class="pill words" id="names" aria-pressed="false">Do Re Mi</button>
+<button type="button" class="pill" id="full" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"></path></svg></button>
+</div>
+</div>
+<p class="sr" role="status" id="say"></p>
+<div class="stage"><div class="keys" id="keys" role="group" aria-label="Piano keys" data-t-label="keys"></div></div>
+<noscript><p class="nojs">Please turn on JavaScript to play the piano.</p></noscript>
+</main>
+</body>
+</html>
