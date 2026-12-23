@@ -13,7 +13,7 @@ Browser → CloudFront (HTTPS, Origin Access Control) → private S3 bucket `kid
 | CloudFront ID | `E2HWRZQODZ0LJN` (d1kbonzge94qrz.cloudfront.net) |
 | Build step | none |
 
-No server, no database, no build step. Sounds are made in the browser, so there are no audio files. The chosen sound and note names stay in the visitor's `localStorage`. Visits are counted with the shared Umami site.
+No server, no database, no build step. Sounds are made in the browser, so there are no audio files. The chosen sound and note names stay in the visitor's `localStorage`. Visits are counted with the shared Umami site. Feedback goes through the FeatureGap widget (site "Kids Piano", key `d2a76fb1135a`), which is why the CSP allows `cdn.feature-gap.com`, `api.feature-gap.com` and inline styles.
 
 ## Files
 

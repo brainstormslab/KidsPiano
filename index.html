@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Scripts only from this site and Umami. No inline scripts or style attributes, so nothing needs a hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Scripts only from this site, Umami and the FeatureGap CDN. No inline scripts, so nothing needs a hash.
+     style-src 'unsafe-inline' because the FeatureGap feedback widget injects its CSS. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is https://cdn.feature-gap.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev https://api.feature-gap.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Kids Piano: a big, colorful piano for little hands</title>
 <meta name="description" content="A free full-screen piano for kids with eight big color keys, singing characters and easy songs to follow. Piano gratis para niños con teclas grandes de colores.">
 <meta name="robots" content="index, follow">
@@ -55,5 +56,6 @@
 <div class="stage"><div class="keys" id="keys" role="group" aria-label="Piano keys" data-t-label="keys"></div></div>
 <noscript><p class="nojs">Please turn on JavaScript to play the piano.</p></noscript>
 </main>
+<script src="https://cdn.feature-gap.com/widget/v0/widget.js" data-site="d2a76fb1135a" async></script>
 </body>
 </html>
