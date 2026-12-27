@@ -375,6 +375,9 @@
   $('song').addEventListener('click', () => { wake(); if (playing) stopGift(); else start(song >= 0 ? -1 : 0); });
   $('next').addEventListener('click', () => start((song + 1) % TUNES.length));
 
+  // another song link opened while the piano is already on screen
+  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });
+
   draw();
   if (gift) showGift(false);
 })();

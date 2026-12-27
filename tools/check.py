@@ -84,6 +84,8 @@ with sync_playwright() as p:
         q.click('#giftPlay')
         for k in (2, 1, 0, 1): q.locator('.key').nth(k).click()
         q.wait_for_timeout(1700); ok(name + ' Send waves for the answer', q.evaluate("document.querySelector('#send').classList.contains('nudge')"))
+        q.evaluate("location.hash='#s=202224&w=sister'"); q.wait_for_timeout(500)
+        ok(name + ' second song in the same tab', q.is_visible('#gift') and q.inner_text('#giftTitle') in ('A little song for my sister', 'Una cancioncita para mi hermana'))
         for junk in ('#s=99zz', '#s=0', '#s=%3Cimg%3E', '#s=000000&w=zzz', '#s=000000&w=constructor'):
             j = c3.new_page(); j.on('pageerror', lambda e: errs.append(junk + str(e))); j.route(OUTSIDE, lambda r: r.abort()); j.goto(URL + junk); j.wait_for_timeout(60)
             good = junk.startswith('#s=000000'); ok(f'{name} odd link {junk}', j.is_visible('#gift') == good and j.locator('.key').count() == 8, j.inner_text('#giftTitle') if good else ''); j.close()
