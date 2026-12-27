@@ -5,14 +5,30 @@
   // ---------- words ----------
   const WORDS = {
     en: { title: 'Kids Piano', sound: 'Sound', keys: 'Piano keys', piano: 'Piano', bells: 'Bells', flute: 'Flute', next: 'Next song', song: 'Song', stop: 'Stop',
-      songAria: 'Song: follow the star', stopAria: 'Stop song', full: 'Full screen', high: 'High ', then: '. Next: ', done: 'You did it!',
+      songAria: 'Song: follow the star', stopAria: 'Stop song', full: 'Full screen',
+      send: 'Send', close: 'Close', sheetTitle: 'Who is it for?', grown: 'Ask a grown-up to help you send it.', copy: 'Copy message', copied: 'Copied', more: 'More ways',
+      who: { cousin: 'My cousin', sister: 'My sister', brother: 'My brother', grand: 'My grandparents', friend: 'My friend', home: 'My family' },
+      msg: (who) => `A piano for ${who ? who.toLowerCase() : 'the little ones'} 🎹 Big color keys and easy songs to play together. Free, nothing to install.`,
+      songMsg: (who) => `A little song for ${who ? who.toLowerCase() : 'you'} 🎵 Open it and the piano will play it. Then you can send one back.`,
+      what: 'What to send', mySong: 'My song', thePiano: 'The piano', listen: 'Listen', tip: 'Play a song first and you can send it too.',
+      gift: (who) => `A little song for ${who ? who.toLowerCase() : 'you'}`, giftText: 'Someone played this on the piano and sent it to you.', hear: 'Hear it', skip: 'Just play the piano',
+      turn: 'Now it is your turn', turnText: 'Play a song on the keys, then tap Send to send one back.', play: 'Play my song', again: 'Hear it again', ready: 'Your song is ready to send.',
+      high: 'High ', then: '. Next: ', done: 'You did it!',
       songs: ['Twinkle Twinkle', 'Mary Had a Little Lamb', 'Ode to Joy'] },
     es: { title: 'Piano para niños', sound: 'Sonido', keys: 'Teclas del piano', piano: 'Piano', bells: 'Campanas', flute: 'Flauta', next: 'Otra canción', song: 'Canción', stop: 'Parar',
-      songAria: 'Canción: sigue la estrella', stopAria: 'Parar canción', full: 'Pantalla completa', high: 'Agudo: ', then: '. Sigue: ', done: '¡Lo lograste!',
+      songAria: 'Canción: sigue la estrella', stopAria: 'Parar canción', full: 'Pantalla completa',
+      send: 'Enviar', close: 'Cerrar', sheetTitle: '¿Para quién es?', grown: 'Pide ayuda a un adulto para enviarlo.', copy: 'Copiar mensaje', copied: 'Copiado', more: 'Más opciones',
+      who: { cousin: 'Mi prima', primo: 'Mi primo', sister: 'Mi hermana', brother: 'Mi hermano', grand: 'Mis abuelos', friend: 'Mis amigos' },
+      msg: (who) => `Un piano para ${who ? who.toLowerCase() : 'los más pequeños'} 🎹 Teclas grandes de colores y canciones fáciles para tocar juntos. Gratis y sin instalar nada.`,
+      songMsg: (who) => `Una cancioncita para ${who ? who.toLowerCase() : 'ti'} 🎵 Ábrela y el piano la toca. Después puedes mandar una de regreso.`,
+      what: 'Qué enviar', mySong: 'Mi canción', thePiano: 'El piano', listen: 'Escuchar', tip: 'Toca una canción primero y también podrás enviarla.',
+      gift: (who) => `Una cancioncita para ${who ? who.toLowerCase() : 'ti'}`, giftText: 'Alguien la tocó en el piano y te la mandó.', hear: 'Escucharla', skip: 'Solo tocar el piano',
+      turn: 'Ahora te toca a ti', turnText: 'Toca una canción en las teclas y luego toca Enviar para mandar una de regreso.', play: 'Tocar mi canción', again: 'Escuchar otra vez', ready: 'Tu canción está lista para enviar.',
+      high: 'Agudo: ', then: '. Sigue: ', done: '¡Lo lograste!',
       songs: ['Estrellita', 'María tenía un corderito', 'Himno a la Alegría'] }
   };
   const asked = new URLSearchParams(location.search).get('lang');
-  const lang = WORDS[asked] ? asked : (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+  const lang = WORDS[asked] ? asked : /^\/es\/?$/.test(location.pathname) ? 'es' : (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
   const W = WORDS[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = W[el.dataset.t]; });
@@ -78,6 +94,8 @@
   let sound = SOUNDS[load('sound')] ? load('sound') : 'piano';
   let solfa = (load('names') || (lang === 'es' ? 'solfa' : 'letters')) === 'solfa';
   let song = -1, step = 0, done = false, again = 0;
+  let take = [], last = 0; // what the child just played: [key, milliseconds since the note before]
+  let gift = null, playing = 0; // a song that arrived in the link, and the timer that plays it
   const held = new Map(); // finger -> key
 
   const nameOf = (i) => (i === 7 ? W.high : '') + NOTES[i][solfa ? 1 : 0];
@@ -90,7 +108,7 @@
     keys.forEach((k, i) => k.el.classList.toggle('on', done || lit.has(i)));
   }
   function draw() {
-    const singing = song >= 0;
+    const singing = song >= 0, busy = singing || !!playing;
     const target = singing && !done ? Number(TUNES[song][step]) : -1;
     keys.forEach((k, i) => {
       k.name.textContent = NOTES[i][solfa ? 1 : 0];
@@ -103,16 +121,18 @@
       b.setAttribute('aria-label', W[b.dataset.sound]);
     });
     $('names').setAttribute('aria-pressed', solfa);
-    $('sounds').hidden = $('names').hidden = singing;
-    $('full').hidden = singing || !canFull;
-    $('songInfo').hidden = $('next').hidden = !singing;
+    $('sounds').hidden = $('names').hidden = busy;
+    $('send').hidden = busy && !done; // a finished song can be sent right away
+    $('full').hidden = busy || !canFull;
+    $('songInfo').hidden = !busy;
+    $('next').hidden = !singing || done;
     $('next').setAttribute('aria-label', W.next);
-    $('song').classList.toggle('on', singing);
-    $('song').setAttribute('aria-label', singing ? W.stopAria : W.songAria);
-    $('songText').textContent = singing ? W.stop : W.song;
-    $('songIcon').setAttribute('d', singing ? 'M6 6L18 18M18 6L6 18' : 'M12 3L14.8 9L21.4 9.8L16.5 14.2L17.9 20.8L12 17.4L6.1 20.8L7.5 14.2L2.6 9.8L9.2 9Z');
-    $('songTitle').textContent = !singing ? '' : done ? W.done : W.songs[song];
-    $('fill').style.width = singing ? (100 * step / TUNES[song].length) + '%' : '0';
+    $('song').classList.toggle('on', busy);
+    $('song').setAttribute('aria-label', busy ? W.stopAria : W.songAria);
+    $('songText').textContent = busy ? W.stop : W.song;
+    $('songIcon').setAttribute('d', busy ? 'M6 6L18 18M18 6L6 18' : 'M12 3L14.8 9L21.4 9.8L16.5 14.2L17.9 20.8L12 17.4L6.1 20.8L7.5 14.2L2.6 9.8L9.2 9Z');
+    $('songTitle').textContent = playing ? W.gift(gift.name) : !singing ? '' : done ? W.done : W.songs[song];
+    $('fill').style.width = playing ? (100 * gift.at / gift.notes.length) + '%' : singing ? (100 * step / TUNES[song].length) + '%' : '0';
     $('say').textContent = !singing ? '' : done ? W.done : W.songs[song] + W.then + nameOf(target);
     drawHeld();
   }
@@ -133,8 +153,7 @@
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
-  function play(i) {
-    replay(keys[i].fly);
+  function tone(i) {
     if (wake()) {
       const t = ctx.currentTime + 0.005;
       for (const [wave, mult, loud, attack, len] of SOUNDS[sound]) {
@@ -149,6 +168,15 @@
         o.stop(t + len + 0.05);
       }
     }
+  }
+  function play(i) {
+    const now = performance.now();
+    if (now - last > 5000) take = []; // a long pause starts a new song
+    if (!done && !playing) take = [...take, [i, take.length ? now - last : 0]].slice(-64);
+    last = now;
+    offerSend();
+    replay(keys[i].fly);
+    tone(i);
     follow(i);
   }
 
@@ -159,13 +187,14 @@
     if (step === TUNES[song].length) {
       done = true;
       keys.forEach((k) => replay(k.fly));
-      again = setTimeout(() => start(song), 2600);
+      again = setTimeout(() => start(song), 6000);
     }
     draw();
   }
   function start(n) {
     clearTimeout(again);
     song = n; step = 0; done = false;
+    if (n >= 0) take = [];
     draw();
   }
 
@@ -208,6 +237,131 @@
     setTimeout(() => { held.delete('k' + i); drawHeld(); }, 280);
   }
 
+  // ---------- send it to someone ----------
+  const SITE = 'https://kidspiano.brainstormslab.com/' + (lang === 'es' ? 'es' : '');
+  // each person borrows a character from the keys
+  const FRIENDS = { cousin: 5, primo: 1, sister: 7, brother: 0, grand: 2, friend: 3, home: 6 };
+  const track = (way) => { try { window.umami.track('share', { way, song: withSong, who: who || 'anyone', lang }); } catch { /* blocked or offline */ } };
+  let who = '', withSong = false;
+  const text = () => (withSong ? W.songMsg : W.msg)(who && W.who[who]);
+
+  // A song travels inside the link: a key (0-7) and a pause (0-z, 60 ms each) per note. Nothing is stored anywhere.
+  // It sits after the #, which browsers never send to a server.
+  const pack = (notes) => notes.map(([i, gap]) => i + Math.min(35, Math.round(gap / 60)).toString(36)).join('');
+  const unpack = (code) => code.match(/../g).map((n) => [Number(n[0]), parseInt(n[1], 36) * 60]);
+  const link = () => SITE + (withSong ? '#s=' + pack(take) + (who ? '&w=' + who : '') : '');
+
+  const people = Object.entries(W.who).map(([id, label]) => {
+    const i = FRIENDS[id], [, , , color, shade, hat, stalk] = NOTES[i];
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'person';
+    b.innerHTML = `<span class="face" aria-hidden="true">${face(i, shade, hat, stalk)}</span><span></span>`;
+    b.lastChild.textContent = label;
+    b.style.setProperty('--color', color);
+    b.style.setProperty('--shade', shade);
+    b.addEventListener('click', () => { who = who === id ? '' : id; if (who) tone(i); drawSheet(); });
+    $('who').append(b);
+    return { id, el: b };
+  });
+  function drawSheet() {
+    people.forEach((p) => { p.el.setAttribute('aria-pressed', p.id === who); p.el.classList.toggle('on', p.id === who); });
+    $('bubble').textContent = text();
+    const has = take.length >= 3;
+    $('pick').hidden = !has;
+    $('tip').hidden = has;
+    $('pickSong').setAttribute('aria-pressed', withSong);
+    $('pickPiano').setAttribute('aria-pressed', !withSong);
+    $('listen').hidden = !withSong;
+    $('fb').hidden = withSong; // Facebook drops everything after the #, so a song would get lost there
+    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text() + '\n' + link());
+    $('fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SITE);
+    $('copy').textContent = W.copy;
+  }
+  $('send').setAttribute('aria-label', W.send);
+  $('send').addEventListener('click', () => {
+    clearTimeout(again); // a finished song waits while the sheet is open
+    $('send').classList.remove('nudge');
+    withSong = take.length >= 3;
+    drawSheet();
+    $('sheet').showModal();
+  });
+  $('sheet').addEventListener('close', () => { clearTimeout(preview); if (done) start(song); });
+  $('pickSong').addEventListener('click', () => { withSong = true; drawSheet(); });
+  $('pickPiano').addEventListener('click', () => { withSong = false; clearTimeout(preview); drawSheet(); });
+
+  // plays a list of notes one by one; each step hands back its timer so it can be stopped
+  let preview = 0;
+  function perform(notes, keep, each, end, n = 0) {
+    if (n === notes.length) { keep(setTimeout(end, 900)); return; }
+    each(notes[n][0], n);
+    keep(setTimeout(() => perform(notes, keep, each, end, n + 1), n + 1 < notes.length ? Math.min(2100, notes[n + 1][1]) : 0));
+  }
+  $('listen').addEventListener('click', () => { clearTimeout(preview); perform(take, (t) => { preview = t; }, tone, () => {}); });
+
+  // after a song arrives, the Send button waves once the child has played an answer
+  let answering = false, wave = 0;
+  function offerSend() {
+    if (!answering || playing) return;
+    clearTimeout(wave);
+    wave = setTimeout(() => {
+      if (take.length < 4 || $('sheet').open) return;
+      answering = false;
+      $('send').classList.add('nudge');
+      $('say').textContent = W.ready;
+    }, 1500);
+  }
+
+  // ---------- a song arrived in the link ----------
+  const came = /^#s=((?:[0-7][0-9a-z]){3,64})(?:&w=([a-z]+))?/.exec(location.hash);
+  function playGift() {
+    $('gift').close();
+    wake();
+    try { window.umami.track('song-heard', { lang }); } catch { /* blocked or offline */ }
+    perform(gift.notes, (t) => { playing = t; }, (i, n) => {
+      gift.at = n + 1;
+      replay(keys[i].fly);
+      tone(i);
+      held.set('gift' + n, i);
+      setTimeout(() => { held.delete('gift' + n); drawHeld(); }, 260);
+    }, () => { stopGift(); showGift(true); });
+    // the bar follows along
+    const follow = () => { if (playing) { $('fill').style.width = (100 * gift.at / gift.notes.length) + '%'; drawHeld(); requestAnimationFrame(follow); } };
+    draw();
+    follow();
+  }
+  function stopGift() { clearTimeout(playing); playing = 0; answering = true; draw(); }
+  function showGift(after) {
+    $('giftTitle').textContent = after ? W.turn : W.gift(gift.name);
+    $('giftText').textContent = after ? W.turnText : W.giftText;
+    $('giftPlay').textContent = after ? W.play : W.hear;
+    $('giftSkip').textContent = after ? W.again : W.skip;
+    $('giftPlay').onclick = after ? () => $('gift').close() : playGift;
+    $('giftSkip').onclick = after ? playGift : () => $('gift').close();
+    $('giver').classList.toggle('on', after);
+    $('gift').showModal();
+  }
+  if (came) {
+    const w = Object.hasOwn(FRIENDS, came[2]) ? came[2] : '';
+    // words exist per language: a "primo" is a cousin in English
+    gift = { notes: unpack(came[1]), at: 0, name: W.who[w] || (w === 'primo' ? W.who.cousin : '') };
+    const i = w ? FRIENDS[w] : 4, [, , , color, shade, hat, stalk] = NOTES[i];
+    $('giver').innerHTML = `<span class="face">${face(i, shade, hat, stalk)}</span>`;
+    $('giver').style.setProperty('--color', color);
+    $('giver').style.setProperty('--shade', shade);
+    history.replaceState(null, '', location.pathname + location.search); // a reload starts on the plain piano
+  }
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); }); // tap outside
+  $('wa').addEventListener('click', () => track('whatsapp'));
+  $('fb').addEventListener('click', () => track('facebook'));
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text() + '\n' + link()); } catch { window.prompt(W.copy, text() + ' ' + link()); return; }
+    $('copy').textContent = $('sheetSay').textContent = W.copied;
+    track('copy');
+  });
+  $('more').hidden = !navigator.share;
+  $('more').addEventListener('click', () => navigator.share({ text: text(), url: link() }).then(() => track('more'), () => {}));
+
   // ---------- buttons ----------
   const root = document.documentElement;
   const canFull = !!(document.fullscreenEnabled && root.requestFullscreen);
@@ -218,8 +372,9 @@
   document.addEventListener('fullscreenchange', () => $('full').setAttribute('aria-pressed', !!document.fullscreenElement));
   document.querySelectorAll('[data-sound]').forEach((b) => b.addEventListener('click', () => { wake(); sound = b.dataset.sound; save('sound', sound); draw(); }));
   $('names').addEventListener('click', () => { solfa = !solfa; save('names', solfa ? 'solfa' : 'letters'); draw(); });
-  $('song').addEventListener('click', () => { wake(); start(song >= 0 ? -1 : 0); });
+  $('song').addEventListener('click', () => { wake(); if (playing) stopGift(); else start(song >= 0 ? -1 : 0); });
   $('next').addEventListener('click', () => start((song + 1) % TUNES.length));
 
   draw();
+  if (gift) showGift(false);
 })();
