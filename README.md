@@ -1,6 +1,6 @@
 # Kids Piano: kidspiano.brainstormslab.com
 
-A full-screen piano for small children: eight big color keys, a character on each, three sounds, and songs to follow with a star. English or Spanish, chosen from the browser language (`?lang=en` or `?lang=es` forces one).
+A full-screen piano for small children: eight big color keys, a character on each, three sounds, and eight songs to follow with a star (Twinkle Twinkle, Mary Had a Little Lamb, Ode to Joy, London Bridge, Row Row Row Your Boat, When the Saints, Jingle Bells, Oh! Susanna). Next song cycles through them. English or Spanish, chosen from the browser language (`?lang=en` or `?lang=es` forces one).
 
 ## Architecture (static, about $0/month)
 
@@ -30,7 +30,7 @@ No server, no database. Sounds are made in the browser, so there are no audio fi
 
 ## Add a song
 
-In `assets/piano.js`, add the notes to `TUNES` (0 = low C to 7 = high C) and its title to `songs` in both languages, in the same position. Use traditional or public-domain tunes only.
+In `assets/piano.js`, add the notes to `TUNES` (0 = low C to 7 = high C) and its title to `songs` in both languages, in the same position. Use traditional or public-domain tunes only. The keys are one octave of white notes, so a tune must stay between middle C and the C above it with no sharps or flats, and keep to 64 notes so a finished song still fits in a send link. `tools/check.py` checks both and plays every song.
 
 ## Sending a song
 
@@ -57,4 +57,5 @@ Target: WCAG 2.2 AA. Keys are real buttons with names, everything works by keybo
 - [ ] Automatic deploy from GitHub Actions on push to `main`, like kidsmanuals
 - [ ] Add Kids Piano to the brainstormslab.com hub
 - [ ] Work offline (service worker)
-- [ ] Two more songs from the public domain
+- [x] Five more songs from the public domain (London Bridge, Row Row Row Your Boat, When the Saints, Jingle Bells, Oh! Susanna)
+- [ ] A song list to jump straight to one song, now that Next has eight to go through

@@ -14,7 +14,7 @@
       gift: (who) => `A little song for ${who ? who.toLowerCase() : 'you'}`, giftText: 'Someone played this on the piano and sent it to you.', hear: 'Hear it', skip: 'Just play the piano',
       turn: 'Now it is your turn', turnText: 'Play a song on the keys, then tap Send to send one back.', play: 'Play my song', again: 'Hear it again', ready: 'Your song is ready to send.',
       high: 'High ', then: '. Next: ', done: 'You did it!',
-      songs: ['Twinkle Twinkle', 'Mary Had a Little Lamb', 'Ode to Joy'] },
+      songs: ['Twinkle Twinkle', 'Mary Had a Little Lamb', 'Ode to Joy', 'London Bridge', 'Row, Row, Row Your Boat', 'When the Saints', 'Jingle Bells', 'Oh! Susanna'] },
     es: { title: 'Piano para niños', sound: 'Sonido', keys: 'Teclas del piano', piano: 'Piano', bells: 'Campanas', flute: 'Flauta', next: 'Otra canción', song: 'Canción', stop: 'Parar',
       songAria: 'Canción: sigue la estrella', stopAria: 'Parar canción', full: 'Pantalla completa',
       send: 'Enviar', close: 'Cerrar', sheetTitle: '¿Para quién es?', grown: 'Pide ayuda a un adulto para enviarlo.', copy: 'Copiar mensaje', copied: 'Copiado', more: 'Más opciones',
@@ -25,7 +25,7 @@
       gift: (who) => `Una cancioncita para ${who ? who.toLowerCase() : 'ti'}`, giftText: 'Alguien la tocó en el piano y te la mandó.', hear: 'Escucharla', skip: 'Solo tocar el piano',
       turn: 'Ahora te toca a ti', turnText: 'Toca una canción en las teclas y luego toca Enviar para mandar una de regreso.', play: 'Tocar mi canción', again: 'Escuchar otra vez', ready: 'Tu canción está lista para enviar.',
       high: 'Agudo: ', then: '. Sigue: ', done: '¡Lo lograste!',
-      songs: ['Estrellita', 'María tenía un corderito', 'Himno a la Alegría'] }
+      songs: ['Estrellita', 'María tenía un corderito', 'Himno a la Alegría', 'El puente de Londres', 'Rema, rema tu barca', 'Cuando los santos', 'Jingle Bells', '¡Oh! Susana'] }
   };
   const asked = new URLSearchParams(location.search).get('lang');
   const lang = WORDS[asked] ? asked : /^\/es\/?$/.test(location.pathname) ? 'es' : (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
@@ -50,7 +50,12 @@
     ['C', 'Do', 523.25, '#FF8AC4', '#D13F88', 'M50 -10L27 -25Q20 -10 27 5ZM50 -10L73 -25Q80 -10 73 5Z', 'M50 -14V-6']
   ];
   // numbers are key positions; repeated notes repeat
-  const TUNES = ['004455433221104433221443322100445543322110', '21012221112442101222211210', '223443210012211223443210012100'];
+  // all traditional or public domain: Twinkle Twinkle, Mary Had a Little Lamb, Ode to Joy (Beethoven 1824), London Bridge,
+  // Row Row Row Your Boat (1852), When the Saints (spiritual), Jingle Bells (Pierpont 1857), Oh! Susanna (Foster 1848)
+  const TUNES = ['004455433221104433221443322100445543322110', '21012221112442101222211210', '223443210012211223443210012100',
+    '454323412323445432341420', '000122123477744422200043210', '02340234023420212210024432342010',
+    '222222240123333322222112142222222401233333222244310',
+    '0124454201221010124454201221103355544201012445420122110'];
 
   const INK = '#1B1036';
   const face = (i, shade, hat, stalk) => {

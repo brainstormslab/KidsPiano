@@ -19,6 +19,11 @@ bad = []
 def ok(name, cond, extra=''):
     print(('ok   ' if cond else 'FAIL ') + name, extra)
     if not cond: bad.append(name)
+JS = open(f'{ROOT}/assets/piano.js', encoding='utf-8').read()
+TUNES = re.findall(r"'([0-7]+)'", re.search(r'const TUNES = \[(.*?)\];', JS, re.S)[1])
+SONGS = [re.findall(r"'((?:[^'\\]|\\.)*)'", x) for x in re.findall(r'songs: \[(.*?)\] }', JS)]
+ok('songs: a title in each language for every tune', len(SONGS) == 2 and all(len(x) == len(TUNES) for x in SONGS), (len(TUNES), [len(x) for x in SONGS]))
+ok('songs: each fits in a send link (64 notes)', TUNES[0] == TWINKLE and all(len(t) <= 64 for t in TUNES), [len(t) for t in TUNES])
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, w, h, lang in [('upright', 390, 844, 'en-US'), ('small', 320, 568, 'es-MX'), ('android', 360, 740, 'es-MX'), ('sideways', 844, 390, 'es-MX'), ('tablet', 1024, 768, 'en-US')]:
@@ -96,6 +101,15 @@ with sync_playwright() as p:
         ok(name + ' song finishes', g.inner_text('#songTitle') in ('You did it!', '¡Lo lograste!'))
         ok(name + ' finished song can be sent', g.is_visible('#send')); g.click('#send'); ok(name + ' whole song in link', len(re.search(r'%23s%3D(\w+)', g.get_attribute('#wa', 'href'))[1]) >= 84); g.keyboard.press('Escape')
         g.click('#next'); g.click('#song'); ok(name + ' back to free play', g.is_visible('#sounds'))
+        # every song is reachable with Next, and the last one plays to the end
+        g.click('#song'); titles = [g.inner_text('#songTitle')]
+        for _ in TUNES[1:]: g.click('#next'); titles.append(g.inner_text('#songTitle'))
+        ok(name + ' every song reachable', len(set(titles)) == len(TUNES) and all(titles), titles)
+        g.click('#next'); ok(name + ' Next goes round to the first song', g.inner_text('#songTitle') == titles[0])
+        for _ in TUNES[1:]: g.click('#next')
+        for k in TUNES[-1]: K.nth(int(k)).click()
+        ok(name + ' last song finishes', g.inner_text('#songTitle') in ('You did it!', '¡Lo lograste!'))
+        g.click('#song')
         g.click('#names'); s = K.first.inner_text(); g.reload(); ok(name + ' names remembered', K.first.inner_text() == s, s)
         ok(name + ' no errors', not errs, errs)
     if '--art' in sys.argv:
